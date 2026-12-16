@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Pulsar · 脉冲星</title>
+    <meta name="description" content="pulsar.loc.cc — 一颗刚点亮的小星星。" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;600;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      body { padding-bottom: max(env(safe-area-inset-bottom, 0px), var(--bottom-padding, 0px)); }
+    </style>
+    <style>
+      :root{
+        --bg:#05070d;
+        --bg2:#090d18;
+        --ink:#e9e6da;
+        --ink-dim:#9aa3b5;
+        --ink-faint:#5c657a;
+        --line:rgba(233,230,218,.14);
+        --beam:#cfe4ff;
+        --amber:#e8c07a;
+        --serif:"Noto Serif SC","Songti SC","STSong",serif;
+        --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,monospace;
+      }
+      *{box-sizing:border-box}
+      html{scroll-behavior:smooth}
+      body{
+        margin:0;background:var(--bg);color:var(--ink);
+        font-family:var(--serif);
+        -webkit-font-smoothing:antialiased;
+        overflow-x:hidden;
+      }
+      ::selection{background:rgba(207,228,255,.25)}
+
+      /* ---------- hero ---------- */
+      .hero{
+        position:relative;
+        min-height:100svh;
+        display:flex;flex-direction:column;justify-content:flex-end;
+        overflow:hidden;
+        isolation:isolate;
+      }
+      #sky{
+        position:absolute;inset:0;width:100%;height:100%;
+        z-index:0;display:block;
+      }
+      .hero::after{ /* vignette, keeps type readable over the beam */
+        content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+        background:
+          linear-gradient(to top, rgba(5,7,13,.88) 0%, rgba(5,7,13,0) 42%),
+          linear-gradient(to right, rgba(5,7,13,.55) 0%, rgba(5,7,13,0) 55%);
+      }
+      .hero-inner{
+        position:relative;z-index:2;
+        padding:clamp(20px,5vw,64px);
+        padding-bottom:clamp(28px,6vh,56px);
+        max-width:1200px;width:100%;margin:0 auto;
+      }
+      .domain{
+        font-family:var(--mono);font-size:13px;letter-spacing:.18em;
+        color:var(--ink-dim);margin:0 0 18px;
+        display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+      }
+      .domain .dot{
+        width:7px;height:7px;border-radius:50%;background:var(--amber);
+        box-shadow:0 0 10px 2px rgba(232,192,122,.55);
+        animation:blink 3.2s ease-in-out infinite;
+        flex:none;
+      }
+      @keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
+      h1{
+        margin:0;font-weight:900;line-height:.95;
+        font-size:clamp(64px,14vw,168px);
+        letter-spacing:.01em;
+      }
+      h1 .en{
+        display:block;
+        font-size:.32em;font-weight:600;letter-spacing:.42em;
+        color:var(--ink-dim);margin-top:.55em;text-transform:uppercase;
+      }
+      .lede{
+        margin:26px 0 0;max-width:34em;
+        font-size:clamp(16px,2.4vw,20px);line-height:1.9;color:#cfd3dd;
+      }
+      .lede em{font-style:normal;color:var(--amber)}
+      .actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:34px}
+      .btn{
+        appearance:none;cursor:pointer;
+        font-family:var(--mono);font-size:13px;letter-spacing:.14em;
+        padding:12px 22px;border-radius:999px;
+        border:1px solid var(--line);
+        background:rgba(233,230,218,.04);color:var(--ink);
+        transition:border-color .25s,background .25s,transform .15s;
+      }
+      .btn:hover{border-color:rgba(233,230,218,.45);background:rgba(233,230,218,.09)}
+      .btn:active{transform:scale(.97)}
+      .btn.primary{background:var(--ink);color:#0a0d16;border-color:var(--ink);font-weight:500}
+      .btn.primary:hover{background:#fff}
+
+      .vertical{
+        position:absolute;z-index:2;right:clamp(18px,4vw,48px);top:clamp(72px,14vh,140px);
+        writing-mode:vertical-rl;
+        font-size:15px;letter-spacing:.55em;color:var(--ink-faint);
+        user-select:none;
+      }
+      .signal-bar{
+        position:relative;z-index:2;
+        border-top:1px solid var(--line);
+        background:rgba(5,7,13,.55);backdrop-filter:blur(6px);
+      }
+      .signal-bar .row{
+        max-width:1200px;margin:0 auto;
+        padding:14px clamp(20px,5vw,64px);
+        display:flex;gap:14px 36px;flex-wrap:wrap;align-items:baseline;
+        font-family:var(--mono);font-size:12px;letter-spacing:.14em;color:var(--ink-dim);
+      }
+      .signal-bar b{color:var(--ink);font-weight:500;font-variant-numeric:tabular-nums}
+      .signal-bar .spacer{flex:1}
+      #signalMsg{color:var(--amber);min-height:1em}
+
+      /* ---------- below ---------- */
+      main{position:relative;background:linear-gradient(var(--bg),var(--bg2) 30%,var(--bg))}
+      .wrap{max-width:1200px;margin:0 auto;padding:clamp(56px,10vh,110px) clamp(20px,5vw,64px)}
+      .coords{
+        display:grid;grid-template-columns:repeat(3,1fr);gap:0;
+        border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+      }
+      .coord{padding:26px 24px 26px 0}
+      .coord + .coord{border-left:1px solid var(--line);padding-left:24px}
+      .coord .k{font-family:var(--mono);font-size:11px;letter-spacing:.22em;color:var(--ink-faint);margin:0 0 10px}
+      .coord .v{font-size:clamp(19px,3vw,27px);font-weight:600;margin:0;font-variant-numeric:tabular-nums}
+      .coord .v small{display:block;font-size:13px;font-weight:400;color:var(--ink-dim);margin-top:6px;letter-spacing:.04em}
+
+      .notes{margin-top:clamp(56px,9vh,96px)}
+      .note{
+        display:grid;grid-template-columns:72px 1fr;gap:8px 28px;
+        padding:30px 0;border-top:1px solid var(--line);
+      }
+      .note:last-child{border-bottom:1px solid var(--line)}
+      .note .no{font-family:var(--mono);font-size:12px;letter-spacing:.2em;color:var(--amber);padding-top:8px}
+      .note h2{margin:0 0 10px;font-size:clamp(21px,3.4vw,30px);font-weight:600}
+      .note p{margin:0;max-width:42em;line-height:1.95;color:#c3c9d6;font-size:16px}
+      .note p + p{margin-top:12px}
+
+      footer{
+        border-top:1px solid var(--line);
+        padding:26px clamp(20px,5vw,64px) calc(26px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+        display:flex;gap:10px 28px;flex-wrap:wrap;align-items:baseline;
+        font-family:var(--mono);font-size:12px;letter-spacing:.16em;color:var(--ink-faint);
+        max-width:1200px;margin:0 auto;
+      }
+      footer .spacer{flex:1}
+
+      @media (max-width:640px){
+        .coords{grid-template-columns:1fr}
+        .coord{padding:20px 0}
+        .coord + .coord{border-left:none;border-top:1px solid var(--line);padding-left:0}
+        .note{grid-template-columns:1fr;gap:6px}
+        .note .no{padding-top:0}
+        .vertical{display:none}
+        .signal-bar .spacer{display:none}
+      }
+      @media (prefers-reduced-motion:reduce){
+        html{scroll-behavior:auto}
+        .domain .dot{animation:none}
+        .btn{transition:none}
+      }
+    </style>
+  </head>
+  <body>
+    <header class="hero" id="hero">
+      <canvas id="sky" aria-hidden="true"></canvas>
+      <p class="vertical" aria-hidden="true">一颗星的心跳</p>
+
+      <div class="hero-inner">
+        <p class="domain"><span class="dot" aria-hidden="true"></span>pulsar.loc.cc · 已点亮</p>
+        <h1>脉冲星<span class="en">Pulsar</span></h1>
+        <p class="lede">
+          它不发光给所有人看，只在转身的那一瞬，把一束光扫过你。
+          这里刚亮起来，内容还在路上——<em>像光一样，需要一点时间。</em>
+        </p>
+        <div class="actions">
+          <button class="btn primary" id="pulseBtn" type="button">发送一次脉冲</button>
+          <button class="btn" id="copyBtn" type="button">复制域名</button>
+        </div>
+      </div>
+
+      <div class="signal-bar" aria-live="polite">
+        <div class="row">
+          <span>PULSE <b id="pulseCount">0000</b></span>
+          <span>周期 <b>3.2s</b></span>
+          <span>本次停留 <b id="stayTime">0s</b></span>
+          <span class="spacer"></span>
+          <span id="signalMsg"></span>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <div class="wrap">
+        <section class="coords" aria-label="这颗星的坐标">
+          <div class="coord">
+            <p class="k">DOMAIN · 域名</p>
+            <p class="v">pulsar.loc.cc<small>脉冲星，一个宇宙文艺名</small></p>
+          </div>
+          <div class="coord">
+            <p class="k">IGNITED · 点亮于</p>
+            <p class="v">2026.12.16<small>冬夜里领到的名字</small></p>
+          </div>
+          <div class="coord">
+            <p class="k">UNTIL · 有效期至</p>
+            <p class="v">2126.12.16<small>一百年，慢慢用</small></p>
+          </div>
+        </section>
+
+        <section class="notes">
+          <article class="note">
+            <span class="no">01</span>
+            <div>
+              <h2>为什么叫脉冲星</h2>
+              <p>脉冲星是高速旋转的中子星，两极各射出一束辐射，像灯塔一样扫过宇宙。光束扫到地球时，我们就收到一个脉冲——准时得像一台钟。1967 年，人们第一次收到这种信号时，还以为是外星文明在打招呼。</p>
+              <p>极光和天顶都被人先领走了，剩下这颗星。它不吵闹，只是每隔几秒，认真地亮一下。</p>
+            </div>
+          </article>
+
+          <article class="note">
+            <span class="no">02</span>
+            <div>
+              <h2>这里会放什么</h2>
+              <p>还没想好。也许是一些文字、一些照片，或者只是一个安静的落点——在互联网的某个角落，有个属于自己的坐标，本身就够了。</p>
+              <p>在那之前，它先这样亮着。每 3.2 秒一次，不多不少。</p>
+            </div>
+          </article>
+
+          <article class="note">
+            <span class="no">03</span>
+            <div>
+              <h2>给路过的人</h2>
+              <p>如果你是顺着光束找到这里的，欢迎。点一下上面那颗星，或者按下「发送一次脉冲」，它会回你一下。</p>
+            </div>
+          </article>
+        </section>
+      </div>
+    </main>
+
+    <footer>
+      <span>PULSAR.LOC.CC</span>
+      <span>2026 — 2126</span>
+      <span class="spacer"></span>
+      <span>信号持续发送中</span>
+    </footer>
+
+    <script>
+      (function () {
+        var canvas = document.getElementById('sky');
+        var ctx = canvas.getContext('2d');
+        var hero = document.getElementById('hero');
+        var countEl = document.getElementById('pulseCount');
+        var stayEl = document.getElementById('stayTime');
+        var msgEl = document.getElementById('signalMsg');
+        var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        var PERIOD = 3200;              // ms per sweep — matches the 3.2s readout
+        var W = 0, H = 0, dpr = 1;
+        var stars = [];
+        var rings = [];                 // expanding rings from manual pulses
+        var pulses = 0;
+        var start = performance.now();
+        var lastSweep = -1;
+        var parallaxX = 0, parallaxY = 0, targetPX = 0, targetPY = 0;
+
+        function starPos() {
+          // Pulsar sits off-centre, upper right — negative space for the type.
+          var narrow = W < 640;
+          return { x: W * (narrow ? 0.72 : 0.74), y: H * (narrow ? 0.26 : 0.34) };
+        }
+
+        function resize() {
+          dpr = Math.min(window.devicePixelRatio || 1, 2);
+          W = hero.clientWidth; H = hero.clientHeight;
+          canvas.width = Math.round(W * dpr);
+          canvas.height = Math.round(H * dpr);
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          var n = Math.round(Math.min(260, (W * H) / 6500));
+          stars = [];
+          for (var i = 0; i < n; i++) {
+            stars.push({
+              x: Math.random() * W,
+              y: Math.random() * H,
+              r: Math.random() * 1.3 + 0.3,
+              base: Math.random() * 0.55 + 0.15,
+              phase: Math.random() * Math.PI * 2,
+              speed: Math.random() * 0.9 + 0.25,
+              depth: Math.random() * 0.7 + 0.3,
+              warm: Math.random() < 0.18
+            });
+          }
+          if (reduced) draw(0);
+        }
+
+        function beam(p, angle, strength) {
+          // Two opposed cones, lighthouse style.
+          var len = Math.max(W, H) * 1.15;
+          var spread = 0.16;
+          for (var s = 0; s < 2; s++) {
+            var a = angle + s * Math.PI;
+            var grad = ctx.createLinearGradient(p.x, p.y, p.x + Math.cos(a) * len, p.y + Math.sin(a) * len);
+            grad.addColorStop(0, 'rgba(207,228,255,' + (0.34 * strength) + ')');
+            grad.addColorStop(0.35, 'rgba(170,200,245,' + (0.13 * strength) + ')');
+            grad.addColorStop(1, 'rgba(170,200,245,0)');
+            ctx.fillStyle = grad;
+            ctx.beginPath();
+            ctx.moveTo(p.x, p.y);
+            ctx.lineTo(p.x + Math.cos(a - spread) * len, p.y + Math.sin(a - spread) * len);
+            ctx.lineTo(p.x + Math.cos(a + spread) * len, p.y + Math.sin(a + spread) * len);
+            ctx.closePath();
+            ctx.fill();
+          }
+        }
+
+        function draw(now) {
+          var t = now - start;
+          ctx.clearRect(0, 0, W, H);
+
+          // deep-space wash, slightly lighter toward the pulsar
+          var p = starPos();
+          var wash = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, Math.max(W, H) * 0.85);
+          wash.addColorStop(0, '#101830');
+          wash.addColorStop(0.45, '#090d18');
+          wash.addColorStop(1, '#05070d');
+          ctx.fillStyle = wash;
+          ctx.fillRect(0, 0, W, H);
+
+          parallaxX += (targetPX - parallaxX) * 0.04;
+          parallaxY += (targetPY - parallaxY) * 0.04;
+
+          for (var i = 0; i < stars.length; i++) {
+            var st = stars[i];
+            var tw = reduced ? 1 : 0.72 + 0.28 * Math.sin(st.phase + t * 0.001 * st.speed);
+            ctx.globalAlpha = st.base * tw;
+            ctx.fillStyle = st.warm ? '#e8d9b8' : '#dbe6f7';
+            ctx.beginPath();
+            ctx.arc(st.x + parallaxX * st.depth * 14, st.y + parallaxY * st.depth * 14, st.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.globalAlpha = 1;
+
+          // sweep: beam rotates once per PERIOD; a pulse registers as it
+          // crosses the viewer's line (pointing down-left, toward the type)
+          var angle = (t / PERIOD) * Math.PI * 2 - Math.PI * 0.75;
+          var facing = Math.pow(Math.max(0, Math.cos(angle - Math.PI * 0.78)), 6);
+          beam(p, angle, 0.75 + facing * 0.9);
+
+          var sweepIndex = Math.floor(t / PERIOD);
+          if (sweepIndex !== lastSweep) {
+            if (lastSweep !== -1) registerPulse(false);
+            lastSweep = sweepIndex;
+          }
+
+          // manual-pulse rings
+          rings = rings.filter(function (r) { return t - r.t0 < 1600; });
+          for (var j = 0; j < rings.length; j++) {
+            var age = (t - rings[j].t0) / 1600;
+            ctx.strokeStyle = 'rgba(232,192,122,' + (0.55 * (1 - age)) + ')';
+            ctx.lineWidth = 1.4;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 14 + age * Math.min(W, H) * 0.42, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          // core: bright point + halo, flares when the beam faces us
+          var coreR = 3.2 + facing * 2.4;
+          var halo = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 90 + facing * 90);
+          halo.addColorStop(0, 'rgba(255,246,224,' + (0.85 + facing * 0.15) + ')');
+          halo.addColorStop(0.12, 'rgba(232,192,122,' + (0.35 + facing * 0.3) + ')');
+          halo.addColorStop(1, 'rgba(232,192,122,0)');
+          ctx.fillStyle = halo;
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 90 + facing * 90, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.fillStyle = '#fff8ea';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, coreR, 0, Math.PI * 2);
+          ctx.fill();
+          // diffraction cross
+          ctx.strokeStyle = 'rgba(255,248,234,' + (0.35 + facing * 0.45) + ')';
+          ctx.lineWidth = 1;
+          var arm = 26 + facing * 34;
+          ctx.beginPath();
+          ctx.moveTo(p.x - arm, p.y); ctx.lineTo(p.x + arm, p.y);
+          ctx.moveTo(p.x, p.y - arm); ctx.lineTo(p.x, p.y + arm);
+          ctx.stroke();
+        }
+
+        function fmt(n) { return ('0000' + n).slice(-4); }
+
+        function registerPulse(manual) {
+          pulses++;
+          countEl.textContent = fmt(pulses);
+          if (manual) {
+            rings.push({ t0: performance.now() - start });
+            msgEl.textContent = '收到。它回了你一下。';
+            clearTimeout(registerPulse._timer);
+            registerPulse._timer = setTimeout(function () { msgEl.textContent = ''; }, 2600);
+          }
+        }
+
+        document.getElementById('pulseBtn').addEventListener('click', function () {
+          registerPulse(true);
+          if (reduced) draw(performance.now());
+        });
+
+        hero.addEventListener('pointermove', function (e) {
+          targetPX = (e.clientX / W - 0.5) * -1;
+          targetPY = (e.clientY / H - 0.5) * -1;
+        });
+
+        // tapping the star itself also answers
+        canvas.addEventListener('pointerdown', function (e) {
+          var rect = canvas.getBoundingClientRect();
+          var p = starPos();
+          var dx = e.clientX - rect.left - p.x;
+          var dy = e.clientY - rect.top - p.y;
+          if (dx * dx + dy * dy < 90 * 90) registerPulse(true);
+        });
+
+        var copyBtn = document.getElementById('copyBtn');
+        copyBtn.addEventListener('click', function () {
+          var done = function () {
+            copyBtn.textContent = '已复制';
+            setTimeout(function () { copyBtn.textContent = '复制域名'; }, 2000);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText('pulsar.loc.cc').then(done, done);
+          } else {
+            var ta = document.createElement('textarea');
+            ta.value = 'pulsar.loc.cc';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (err) {}
+            document.body.removeChild(ta);
+            done();
+          }
+        });
+
+        setInterval(function () {
+          var s = Math.floor((performance.now() - start) / 1000);
+          stayEl.textContent = s < 60 ? s + 's' : Math.floor(s / 60) + 'm ' + (s % 60) + 's';
+        }, 500);
+
+        window.addEventListener('resize', resize);
+        resize();
+
+        if (!reduced) {
+          var loop = function (now) { draw(now); requestAnimationFrame(loop); };
+          requestAnimationFrame(loop);
+        } else {
+          draw(performance.now());
+        }
+      })();
+    </script>
+  </body>
+</html>
